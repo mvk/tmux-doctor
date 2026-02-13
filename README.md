@@ -1,44 +1,49 @@
-# tmux-tpm-plugins-doctor
-Tmux plugins doctor
+# tmux-tpm-plugin-doctor
 
-## Assumptions
+A doctor for your tmux plugins, inspired by `brew doctor`. This tool helps you diagnose and fix issues with your tmux and tpm plugin setup.
 
-- It is assumed the reader knows what tmux is, what tpm is and what tpm compatible plugins are.
+## The Problem
 
-## State of affaris as of 2026-02-13
+The tmux plugin ecosystem, while incredibly useful, currently lacks two key features that often lead to a frustrating user experience:
 
-TPM seems to me a step in the right direction, however the user experience may be more difficult because of 2 **missing** capabilities:
+1. **Keyboard Shortcut Conflicts:** There is no mechanism to detect when a keybinding is already in use, either by tmux itself, another plugin, the terminal, or the underlying shell. This leads to confusing behavior and requires manual debugging to find the source of the conflict.
+2. **Plugin Versioning:** Without a standardized way to manage plugin versions, updates can unexpectedly break a user's configuration. It's difficult to pin a plugin to a specific version that is known to be stable.
 
-1. the notion of version for a plugin, making it hard to not break users' systems upon installation or upgrade
-2. keyboard shortcut conflict detection, making it hard for the users to avoid eventually digging up who is handling this non-working or conflicting shortcut/binding.
+This project aims to address these problems.
 
-If you disagree, stop here and go away :)
+## Short-Term Vision: Problem Detection
 
-## The short term vision
+The immediate goal is to provide a diagnostic tool that can detect and report on existing problems in a user's environment. This involves three steps:
 
-Following you have agreed to the [State of affaris](#state-of-affaris-as-of-2026-02-13) to the above state of affairs are 2 issues with tmux plugins it makes sense to improve it in 2 phases:
-1. detection -> visualization -> suggestion
-2. introduce a way to prevent this (we shall think about it later on)
+1. **Detection:** The tool will inspect the user's configuration to find:
+    * **Keybinding Conflicts:** It will identify overlapping keyboard shortcuts between the shell, terminal emulator, tmux, and all installed plugins.
+    * **Configuration Issues:** It will look for common misconfigurations and deprecated settings.
 
+2. **Visualization:** The tool will present the detected issues in a clear and understandable report, showing:
+    * Which keybindings are conflicting and what they are mapped to.
+    * Where the conflicting or problematic configurations are defined.
 
-### Phase 1
+3. **Suggestion:** For each detected problem, the tool will provide concrete suggestions for how to resolve it, such as which keybindings to change or which configuration files to edit.
 
-1. detect shortcut conflicts between the following "players" of the show:
-  - console
-  - terminal
-  - desktop env
-  - terminal emulator
-  - shell (this may require to run over several shells), start with bash/zsh
-  - tmux and its plugins
-2. visualize the conflicts/discrepancies
-  - conflicting descriptions
-  - duplicated definitions
-3. print suggestions how to re-align the above
-4. introduce version syntax
-    - as thin as possible in terms of code, probably needs very little effort
-    - promoting to take care of proper tagging so that a plugin can be pulled by a tag
-    - start asking
+## Long-Term Vision: Problem Prevention
 
-### Phase 2
-3. 
-## The longer term vision
+The long-term vision is to move from detection to prevention. We aim to create a set of APIs and hooks for TPM that would allow for a more robust plugin management experience.
+
+* **Pre- and Post-Install/Update Hooks:** A `tpm` companion tool would manage plugins and could run checks *before* installing or updating a plugin.
+* **API for Plugins:** This would allow plugins to declare their dependencies, required versions, and keybindings in a structured way. This metadata could be used by the tool to prevent conflicts from ever happening.
+* **Version Management:** Introduce a simple, opt-in versioning syntax (e.g., using Git tags) that allows users to lock plugins to specific versions in their `.tmux.conf`.
+
+## Roadmap
+
+* The development plan is organized into a series of tasks, which you can find in the [Roadmap](https://github.com/users/mvk/projects/4) project.
+* Project issues are under: [Issues](https://github.com/mvk/tmux-tpm-plugin-doctor/issues)
+
+## Code Quality
+
+This project is committed to high-quality shell scripting. We will use the following tools to maintain our code:
+
+* **[shellcheck](https://www.shellcheck.net/):** A static analysis tool for shell scripts.
+* **[shfmt](https://github.com/mvdan/sh):** A shell script formatter.
+* **[bats](https://github.com/bats-core/bats-core):** A testing framework for Bash.
+
+All code will be checked and formatted before being committed.
